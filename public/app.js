@@ -274,8 +274,10 @@ function renderComparison(session) {
   const status = $('#comparison');
   const { count, net } = fields(compare);
   status.classList.remove('mismatch');
-  if (!count.trim() && !net.trim()) {
-    status.textContent = 'Nhập số từ sổ thương lái để xem chênh lệch.';
+  const isEmpty = !count.trim() && !net.trim();
+  status.classList.toggle('is-empty', isEmpty);
+  if (isEmpty) {
+    status.textContent = 'Nhập số bên lái để đối chiếu.';
     return;
   }
   const sum = totals(session.items);

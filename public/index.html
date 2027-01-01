@@ -59,12 +59,27 @@
             <section class="panel" id="review">
               <h2>Đối soát với thương lái</h2>
               <form id="compare-form">
-                <div class="row"><label>Số mã bên lái<input name="count" inputmode="numeric" maxlength="8" placeholder="Số sọt / lần cân"></label><label>Tổng ký thực bên lái<input name="net" inputmode="decimal" maxlength="12" placeholder="kg"></label></div>
+                <div class="review-grid">
+                  <div>
+                    <label for="compare-count">Số mã bên lái</label>
+                    <div class="review-input">
+                      <input id="compare-count" name="count" inputmode="numeric" maxlength="8" placeholder="0" autocomplete="off">
+                      <span aria-hidden="true">mã</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="compare-net">Ký thực bên lái<span class="visually-hidden"> (kg)</span></label>
+                    <div class="review-input">
+                      <input id="compare-net" name="net" inputmode="decimal" maxlength="12" placeholder="0,0" autocomplete="off">
+                      <span aria-hidden="true">kg</span>
+                    </div>
+                  </div>
+                </div>
                 <p id="comparison" class="comparison" role="status"></p>
               </form>
-              <div class="review-actions">
+              <div class="review-grid review-actions">
                 <button class="secondary" id="share">Chia sẻ bảng kê</button>
-                <button class="secondary" id="export">Tải bảng kê CSV</button>
+                <button class="secondary" id="export">Tải CSV</button>
               </div>
             </section>
           </div>

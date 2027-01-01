@@ -81,7 +81,8 @@ details summary span { float: right; font-size: 13px; }
 .item small, .muted { color: var(--muted); font-size: 13px; }
 .item .text-button { padding-inline: 5px; }
 .item .delete { color: #9b382c; }
-.comparison { border-radius: 8px; padding: 10px; background: #eff4ec; font-size: 13px; }
+.comparison { border-radius: 8px; padding: 6px 9px; background: #eff4ec; font-size: 13px; }
+.comparison.is-empty { color: var(--muted); background: transparent; padding: 0; }
 .comparison.mismatch, .alert { color: #762b19; background: #fff0df; }
 .alert { padding: 12px; margin-bottom: 12px; border-radius: 8px; }
 .empty { text-align: center; padding: 62px 16px; margin: 20px auto; border: 1px dashed #aebfb0; border-radius: 18px; background: #fff; }
@@ -154,8 +155,22 @@ dialog::backdrop { background: #112b23a0; }
   font-size: 12px;
 }
 .status-line .offline { margin: 0; padding: 0; border: 0; font-size: inherit; }
-.review-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-.review-actions button { font-size: 13px; }
+.review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#compare-form { display: grid; gap: 7px; }
+.review-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-right: 9px;
+  border: 1px solid #b6c6ba;
+  border-radius: 10px;
+  margin-top: 3px;
+}
+.review-input:focus-within { outline: 2px solid #729e34; outline-offset: 1px; }
+.review-input input { background: transparent; border: 0; outline: none; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+.review-input span { color: var(--muted); font-size: 12px; }
+.review-actions { margin-top: 8px; }
+.review-actions button { font-size: 13px; padding: 6px; }
 dialog { max-height: calc(100dvh - 20px); padding: clamp(13px, 3vw, 20px); }
 dialog form > .row, dialog form > label { margin-bottom: 8px; }
 dialog h2 { margin-bottom: 10px; }
