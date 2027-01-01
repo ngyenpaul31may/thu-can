@@ -99,23 +99,31 @@
     <button type="button" id="open-history" aria-haspopup="dialog" aria-controls="history-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 8V5a2 2 0 0 1 2-2h5l2 2h6"/></svg><span>Phiên</span></button>
   </nav>
   <dialog id="entry-options" class="options-dialog" aria-labelledby="options-title">
-    <h2 id="options-title">Bì &amp; phân loại</h2>
+    <h2 id="options-title" tabindex="-1" autofocus>Bì &amp; phân loại</h2>
     <p class="dialog-intro">Áp dụng cho mã cân đang nhập.</p>
+    <fieldset class="grade-fieldset">
+      <legend>Phân loại</legend>
+      <div class="grade-choices">
+        <label><input class="visually-hidden" type="radio" name="grade" form="entry-form" value="Hàng xô" checked><span>Hàng xô</span></label>
+        <label><input class="visually-hidden" type="radio" name="grade" form="entry-form" value="Hàng đẹp"><span>Hàng đẹp</span></label>
+        <label><input class="visually-hidden" type="radio" name="grade" form="entry-form" value="Hàng dạt"><span>Hàng dạt</span></label>
+        <label><input class="visually-hidden" type="radio" name="grade" form="entry-form" value="Khác"><span>Khác</span></label>
+      </div>
+    </fieldset>
     <div class="row">
-      <label>Phân loại<select id="grade" name="grade" form="entry-form"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
       <label>Bì riêng (kg)<input name="tare" form="entry-form" inputmode="decimal" placeholder="Theo mặc định" maxlength="12"></label>
+      <label>Ghi chú<input name="note" form="entry-form" placeholder="Ví dụ: sọt nhỏ" maxlength="160"></label>
     </div>
-    <label>Ghi chú<input name="note" form="entry-form" placeholder="Ví dụ: sọt nhỏ" maxlength="160"></label>
     <div class="dialog-actions"><button type="button" class="primary close">Xong</button></div>
   </dialog>
   <dialog id="history-dialog" aria-labelledby="history-title">
-    <h2 id="history-title">Phiên cân</h2>
+    <h2 id="history-title" tabindex="-1" autofocus>Phiên cân</h2>
     <div id="history-content"></div>
     <div class="dialog-actions"><button type="button" class="secondary close">Đóng</button><button type="button" class="primary new-session">＋ Tạo phiên</button></div>
   </dialog>
   <dialog id="session-dialog" aria-labelledby="session-form-title">
     <form id="session-form">
-      <h2 id="session-form-title">Tạo phiên cân</h2>
+      <h2 id="session-form-title" tabindex="-1" autofocus>Tạo phiên cân</h2>
       <div class="row">
         <label>Thương lái<input name="buyer" required maxlength="100" placeholder="Tên thương lái"></label>
         <label>Loại trái cây<input name="fruit" required maxlength="60" placeholder="Ví dụ: Quýt"></label>
@@ -129,9 +137,11 @@
       <p class="dialog-intro" id="session-edit-note" hidden>Bì mới áp dụng cho mã nhập sau. Đổi đơn giá sẽ cập nhật thành tiền của cả phiên.</p>
       <p class="form-message" role="status"></p>
       <div class="dialog-actions session-actions">
-        <button class="text-button danger" type="button" id="delete-session" hidden>Xóa phiên</button>
-        <button class="secondary close" type="button">Huỷ</button>
+        <button class="secondary close" type="button">Hủy</button>
         <button class="primary" id="save-session" type="submit">Tạo phiên</button>
+      </div>
+      <div id="session-delete-action" hidden>
+        <button class="danger-outline" type="button" id="delete-session">Xóa phiên</button>
       </div>
     </form>
   </dialog>
@@ -140,15 +150,15 @@
       <h2 id="delete-session-title">Xóa phiên cân?</h2>
       <p id="delete-session-summary"></p>
       <p class="form-message" role="status"></p>
-      <div class="dialog-actions">
+      <div class="dialog-actions session-actions">
         <button class="secondary close" type="button" autofocus>Giữ phiên</button>
         <button class="danger-button" type="submit">Xóa phiên</button>
       </div>
     </form>
   </dialog>
-  <dialog id="edit-dialog">
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
     <form id="edit-form">
-      <h2 id="edit-title">Sửa mã cân</h2>
+      <h2 id="edit-title" tabindex="-1" autofocus>Sửa mã cân</h2>
       <div class="row"><label>Khối lượng thô (kg)<input name="gross" inputmode="decimal" required maxlength="12"></label><label>Bì (kg)<input name="tare" inputmode="decimal" required maxlength="12"></label></div>
       <label>Phân loại<select name="grade"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
       <label>Ghi chú<input name="note" maxlength="160"></label>
@@ -156,8 +166,8 @@
       <div class="dialog-actions"><button type="button" class="secondary close">Huỷ</button><button class="primary" type="submit">Lưu chỉnh sửa</button></div>
     </form>
   </dialog>
-  <dialog id="share-dialog">
-    <div><h2>Bảng kê phiên cân</h2><textarea id="summary-text" readonly aria-label="Bảng kê phiên cân" rows="9"></textarea>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div><h2 id="share-title" tabindex="-1" autofocus>Bảng kê phiên cân</h2><textarea id="summary-text" readonly aria-label="Bảng kê phiên cân" rows="9"></textarea>
     <div class="dialog-actions"><button class="secondary close">Đóng</button><button class="primary" id="copy">Sao chép</button></div><p class="form-message" id="share-message" role="status"></p></div>
   </dialog>
 </body>

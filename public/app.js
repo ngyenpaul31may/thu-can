@@ -55,10 +55,20 @@ compactNav.addEventListener('change', () => {
 });
 placeHistory();
 
-$('#open-history').onclick = () => historyDialog.showModal();
+$('.bottom-nav').addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (button && !button.disabled) button.focus({ preventScroll: true });
+}, { capture: true });
+
+function openDialog(dialog) {
+  dialog.showModal();
+  dialog.querySelector('[autofocus]')?.focus({ preventScroll: true });
+}
+
+$('#open-history').onclick = () => openDialog(historyDialog);
 for (const button of optionsButtons) {
   button.onclick = () => {
-    if (!$('#add-entry').disabled) entryOptions.showModal();
+    if (!$('#add-entry').disabled) openDialog(entryOptions);
   };
 }
 entryOptions.onkeydown = (event) => {
@@ -183,10 +193,11 @@ function renderHistory() {
       showSession(session.id);
       if (compactNav.matches && !phoneNav.matches) history.open = false;
     };
-    const edit = el('button', 'Sửa', 'text-button history-edit');
+    const edit = el('button', 'Sửa', 'history-edit');
     edit.setAttribute('aria-label', 'Sửa phiên ' + session.buyer + ' · ' + date);
     edit.onclick = () => openSessionForm(session);
     const row = el('div', null, 'history-row');
+    row.classList.toggle('is-current', session.id === activeId);
     row.append(button, edit);
     list.append(row);
   }
@@ -347,7 +358,7 @@ function openSessionForm(session) {
   opening.querySelector('.form-message').textContent = '';
   $('#session-form-title').textContent = session ? 'Sửa phiên cân' : 'Tạo phiên cân';
   $('#save-session').textContent = session ? 'Lưu thay đổi' : 'Tạo phiên';
-  $('#delete-session').hidden = !session;
+  $('#session-delete-action').hidden = !session;
   $('#session-edit-note').hidden = !session;
   opening.elements.date.value = localDateTime(session ? new Date(session.date) : undefined);
   if (session) {
@@ -357,7 +368,7 @@ function openSessionForm(session) {
       if (tare != null) opening.elements[field].value = tare / 1000;
     }
   }
-  sessionDialog.showModal();
+  openDialog(sessionDialog);
 }
 
 for (const button of document.querySelectorAll('.new-session')) {
@@ -420,7 +431,7 @@ $('#delete-session').onclick = () => {
   if (!session) return;
   showDeleteSummary(session);
   deleting.querySelector('.form-message').textContent = '';
-  deleteSessionDialog.showModal();
+  openDialog(deleteSessionDialog);
 };
 
 deleting.onsubmit = async (event) => {
@@ -527,7 +538,7 @@ function openEdit(item) {
   $('#edit-title').textContent = 'Sửa mã ' + code(item.number);
   fill(editing, { gross: item.gross / 1000, tare: item.tare / 1000, grade: item.grade, note: item.note });
   editing.querySelector('.form-message').textContent = '';
-  $('#edit-dialog').showModal();
+  openDialog($('#edit-dialog'));
 }
 
 editing.onsubmit = async (event) => {
@@ -594,7 +605,7 @@ $('#share').onclick = async () => {
   }
   $('#summary-text').value = text;
   $('#share-message').textContent = '';
-  $('#share-dialog').showModal();
+  openDialog($('#share-dialog'));
 };
 
 $('#copy').onclick = async () => {
