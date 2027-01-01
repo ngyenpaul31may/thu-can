@@ -530,10 +530,18 @@ async function start() {
     return;
   }
   try {
+    let controller = navigator.serviceWorker.controller;
     const ready = () => {
       if (navigator.serviceWorker.controller) offline.textContent = '● Sẵn sàng dùng offline';
     };
-    navigator.serviceWorker.addEventListener('controllerchange', ready);
+    const reload = $('#reload-app');
+    reload.onclick = () => location.reload();
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      const next = navigator.serviceWorker.controller;
+      if (next && controller && next !== controller) reload.hidden = false;
+      controller = next;
+      ready();
+    });
     await navigator.serviceWorker.register('./sw.js');
     ready();
   } catch (error) {

@@ -144,8 +144,8 @@ dialog::backdrop { background: #112b23a0; }
 .section-heading h2 { margin: 0; }
 .entry-options { margin-bottom: 6px; }
 .entry-options summary { display: list-item; padding-block: 11px; }
-#entry-message { min-height: 17px; }
-#entry-message:empty { display: block; }
+#entry-message { margin: 0 0 6px; }
+#reload-app { align-self: start; margin-bottom: 8px; }
 .views { display: none; }
 .status-line {
   display: flex;
@@ -223,11 +223,13 @@ dialog input[type="datetime-local"] { display: block; }
   body { display: grid; grid-template-columns: 145px minmax(0, 1fr); }
   .sidebar { display: flex; flex-direction: column; align-items: stretch; padding: 8px; gap: 6px; }
   .status-line { margin-top: auto; padding-top: 4px; }
-  .workspace { padding-top: 6px; }
+  .workspace { padding-top: 3px; }
   .heading { margin-bottom: 4px; }
   .metrics, .views { margin-bottom: 4px; }
   #entry-form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-content: start; }
   #entry-form .keypad { grid-column: 2; grid-row: 1 / span 4; }
+  #entry-form .save { grid-column: 1; grid-row: 3; }
+  #entry-message { grid-column: 1; grid-row: 4; }
   #entry-form .entry-options, #entry-form .weight { margin-bottom: 0; }
 }
 
@@ -248,7 +250,7 @@ dialog input[type="datetime-local"] { display: block; }
   .ledger { display: flex; flex-direction: column; min-height: 0; }
   #ledger { max-height: none; min-height: 0; }
 }
-@media (max-width: 719px) and (max-height: 630px) and (orientation: portrait) {
+@media (max-width: 719px) and (max-height: 700px) and (orientation: portrait) {
   #active { display: flex; flex-direction: column; }
   .metrics { order: 1; margin: 7px 0 0; }
 }
@@ -265,7 +267,7 @@ dialog input[type="datetime-local"] { display: block; }
   .entry .keypad { gap: 4px; margin-bottom: 7px; }
   .entry .keypad button { min-height: 44px; }
 }
-@media (max-width: 719px) and (max-height: 630px) and (orientation: portrait) {
+@media (max-width: 719px) and (max-height: 700px) and (orientation: portrait) {
   .workspace { padding-top: 5px; }
   .heading { margin-bottom: 4px; }
 }
@@ -279,5 +281,5 @@ dialog input[type="datetime-local"] { display: block; }
   #entry-form { flex: 1; }
   .keypad { flex: 1; grid-template-rows: repeat(4, minmax(44px, 1fr)); gap: 5px; margin-bottom: 7px; }
   .keypad button { font-size: clamp(21px, 6vw, 28px); }
-  .save { min-height: 48px; }
+  .save { min-height: 48px; margin-bottom: 0; }
 }

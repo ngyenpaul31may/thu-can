@@ -24,6 +24,7 @@
   </aside>
   <main>
     <div class="workspace">
+      <button class="secondary" type="button" id="reload-app" hidden>Tải bản mới</button>
       <div class="alert" id="storage-error" role="alert" hidden></div>
       <section class="empty" id="empty" hidden>
         <span class="empty-icon" aria-hidden="true">▥</span>
@@ -47,8 +48,6 @@
             <form id="entry-form">
               <label for="gross" class="visually-hidden">Khối lượng thô</label>
               <div class="weight"><input id="gross" name="gross" inputmode="decimal" placeholder="0,0" required autocomplete="off" maxlength="12"><span>kg</span></div>
-              <div class="keypad" id="keypad" aria-label="Bàn phím số"></div>
-              <button class="primary save" type="submit" id="add-entry">Ghi mã cân</button>
               <details class="entry-options" id="entry-options">
                 <summary>Bì, phân loại và ghi chú</summary>
                 <div class="row">
@@ -58,6 +57,8 @@
                 <label>Ghi chú<input name="note" placeholder="Ví dụ: sọt nhỏ" maxlength="160"></label>
               </details>
               <p class="form-message" id="entry-message" role="status"></p>
+              <div class="keypad" id="keypad" aria-label="Bàn phím số"></div>
+              <button class="primary save" type="submit" id="add-entry">Ghi mã cân</button>
             </form>
           </section>
           <div class="stack">
