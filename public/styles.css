@@ -377,12 +377,14 @@ dialog details .row + .row { margin-top: 6px; }
   body { display: flex; flex-direction: column; }
   main, .workspace, #active { display: flex; flex: 1; flex-direction: column; }
   .workspace { width: 100%; }
+  .session-card { padding-block: 6px; }
   .columns[data-view="weigh"] { flex: 1; min-height: 0; align-items: stretch; }
   #weigh, #entry-form { display: flex; flex-direction: column; }
+  #weigh { padding: 6px; }
   #entry-form { flex: 1; }
-  .keypad { flex: 1; grid-template-rows: repeat(4, minmax(44px, 1fr)); gap: 5px; margin-bottom: 7px; }
+  .keypad { flex: 1; grid-template-rows: repeat(4, minmax(44px, 1fr)); gap: 4px; margin-bottom: 5px; }
   .keypad button { font-size: clamp(21px, 6vw, 28px); }
-  .save { min-height: 48px; margin-bottom: 0; }
+  .save { min-height: 56px; margin-bottom: 0; font-size: 17px; font-weight: 800; }
 }
 
 button, input, select, textarea { border-radius: 12px; }
