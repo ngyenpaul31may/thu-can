@@ -1,5 +1,9 @@
 import { readSessions, writeSession } from './storage.js';
 
+const nunitoUrl = new URL('./fonts/nunito.woff2', import.meta.url);
+const nunito = new FontFace('Nunito', `url("${nunitoUrl}")`, { weight: '200 1000' });
+nunito.load().then((font) => document.fonts.add(font)).catch((error) => console.warn(error));
+
 const $ = (selector) => document.querySelector(selector);
 const entry = $('#entry-form');
 const compare = $('#compare-form');
@@ -17,14 +21,43 @@ let editNumber;
 let saveMessage = 0;
 const compactNav = matchMedia('(max-width: 949px)');
 
-function setDisclosure(selector, media) {
-  const details = $(selector);
-  details.open = !media.matches;
-  media.addEventListener('change', (event) => { details.open = !event.matches; });
-}
+const phoneNav = matchMedia('(max-width: 719px), (max-width: 949px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse)');
+const views = [...document.querySelectorAll('.bottom-nav [data-view]')];
+const optionsButtons = [...document.querySelectorAll('[data-open-options]')];
+const entryOptions = $('#entry-options');
+const history = $('#history');
+const historyDialog = $('#history-dialog');
+const historyHome = document.createComment('history location');
+history.before(historyHome);
 
-setDisclosure('#history', compactNav);
-const views = [...document.querySelectorAll('.views button')];
+function placeHistory() {
+  if (phoneNav.matches) {
+    $('#history-content').append(history);
+    history.open = true;
+  } else {
+    if (historyDialog.open) historyDialog.close();
+    historyHome.after(history);
+    history.open = !compactNav.matches;
+  }
+}
+phoneNav.addEventListener('change', placeHistory);
+compactNav.addEventListener('change', () => {
+  if (!phoneNav.matches) history.open = !compactNav.matches;
+});
+placeHistory();
+
+$('#open-history').onclick = () => historyDialog.showModal();
+for (const button of optionsButtons) {
+  button.onclick = () => {
+    if (!$('#add-entry').disabled) entryOptions.showModal();
+  };
+}
+entryOptions.onkeydown = (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.matches('input')) {
+    event.preventDefault();
+    entryOptions.close();
+  }
+};
 
 function showView(view) {
   $('.columns').dataset.view = view;
@@ -32,10 +65,7 @@ function showView(view) {
 }
 
 for (const button of views) {
-  button.onclick = () => {
-    showView(button.dataset.view);
-    if (compactNav.matches) $('#history').open = false;
-  };
+  button.onclick = () => showView(button.dataset.view);
 }
 
 function el(tag, value, className) {
@@ -132,8 +162,9 @@ function renderHistory() {
     button.setAttribute('aria-current', String(session.id === activeId));
     button.append(el('small', session.fruit + ' · ' + date));
     button.onclick = () => {
+      if (historyDialog.open) historyDialog.close();
       showSession(session.id);
-      if (compactNav.matches) $('#history').open = false;
+      if (compactNav.matches && !phoneNav.matches) history.open = false;
     };
     list.append(button);
   }
@@ -145,7 +176,8 @@ function showSession(id) {
   activeId = id;
   const session = sessions.get(id);
   showView('weigh');
-  $('#entry-options').open = false;
+  if (entryOptions.open) entryOptions.close();
+  for (const button of [...views, ...optionsButtons]) button.disabled = !session;
   $('#empty').hidden = Boolean(session);
   $('#active').hidden = !session;
   renderHistory();
@@ -282,6 +314,7 @@ function localDateTime() {
 for (const button of document.querySelectorAll('.new-session')) {
   button.disabled = true;
   button.onclick = () => {
+    if (historyDialog.open) historyDialog.close();
     opening.reset();
     opening.elements.date.value = localDateTime();
     opening.querySelector('.form-message').textContent = '';
@@ -324,7 +357,7 @@ opening.onsubmit = async (event) => {
 };
 
 $('#search').oninput = renderHistory;
-entry.oninput = async () => {
+async function saveDraft() {
   const id = activeId;
   const draft = fields(entry);
   const version = ++saveMessage;
@@ -335,7 +368,9 @@ entry.oninput = async () => {
   } catch (error) {
     report(error, $('#entry-message'));
   }
-};
+}
+entry.oninput = saveDraft;
+entryOptions.oninput = saveDraft;
 
 for (const key of ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫']) {
   const button = el('button', key);
@@ -352,9 +387,10 @@ for (const key of ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫']
 
 entry.onsubmit = async (event) => {
   event.preventDefault();
+  if (entryOptions.open) return;
   const id = activeId;
   const values = fields(entry);
-  const controls = [...entry.querySelectorAll('input, select, button')];
+  const controls = [...entry.elements, ...optionsButtons];
   controls.forEach((control) => { control.disabled = true; });
   ++saveMessage;
   let added;

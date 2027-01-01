@@ -1,8 +1,8 @@
 const root = self.registration.scope;
 const prefix = 'thu-can-shell:' + root + ':';
 // GitHub Pages stamps each deployment. The suffix also versions local previews.
-const version = prefix + '__PAGES_REVISION__-v6';
-const shell = ['index.html', 'styles.css', 'app.js', 'storage.js'];
+const version = prefix + '__PAGES_REVISION__-v7';
+const shell = ['index.html', 'styles.css', 'app.js', 'storage.js', 'fonts/nunito.woff2'];
 const urls = shell.map((file) => new URL(file, root).href);
 
 self.addEventListener('install', (event) => {

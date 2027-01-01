@@ -37,25 +37,13 @@
           <div><div class="eyebrow" id="session-date"></div><h1 id="session-name"></h1><p id="session-meta"></p></div>
         </div>
         <div class="metrics" id="metrics"></div>
-        <nav class="views" aria-label="Màn hình phiên cân">
-          <button type="button" data-view="weigh" aria-controls="weigh" aria-pressed="true">Ghi cân</button>
-          <button type="button" data-view="records" aria-controls="records" aria-pressed="false">Sổ cân</button>
-          <button type="button" data-view="review" aria-controls="review" aria-pressed="false">Đối soát</button>
-        </nav>
         <div class="columns" data-view="weigh">
           <section class="panel entry" id="weigh">
             <h2>Ghi mã cân <span id="next-code"></span></h2>
             <form id="entry-form">
               <label for="gross" class="visually-hidden">Khối lượng thô</label>
               <div class="weight"><input id="gross" name="gross" inputmode="decimal" placeholder="0,0" required autocomplete="off" maxlength="12"><span>kg</span></div>
-              <details class="entry-options" id="entry-options">
-                <summary>Bì, phân loại và ghi chú</summary>
-                <div class="row">
-                  <label>Phân loại<select id="grade" name="grade"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
-                  <label>Bì riêng (kg)<input name="tare" inputmode="decimal" placeholder="Theo mặc định" maxlength="12"></label>
-                </div>
-                <label>Ghi chú<input name="note" placeholder="Ví dụ: sọt nhỏ" maxlength="160"></label>
-              </details>
+              <button class="secondary desktop-options" type="button" data-open-options aria-haspopup="dialog" aria-controls="entry-options" disabled>Bì, phân loại và ghi chú</button>
               <p class="form-message" id="entry-message" role="status"></p>
               <div class="keypad" id="keypad" aria-label="Bàn phím số"></div>
               <button class="primary save" type="submit" id="add-entry">Ghi mã cân</button>
@@ -82,6 +70,28 @@
       </section>
     </div>
   </main>
+  <nav class="bottom-nav" aria-label="Menu chính">
+    <button type="button" data-view="weigh" aria-controls="weigh" aria-pressed="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Ghi cân</span></button>
+    <button type="button" data-view="records" aria-controls="records" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 4v16M10 8h6M10 12h6M10 16h4"/></svg><span>Sổ cân</span></button>
+    <button type="button" data-view="review" aria-controls="review" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h9M5 17h7M16 16l2 2 4-4"/><path d="M19 3v8"/></svg><span>Đối soát</span></button>
+    <button type="button" data-open-options aria-haspopup="dialog" aria-controls="entry-options" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg><span>Bì &amp; loại</span></button>
+    <button type="button" id="open-history" aria-haspopup="dialog" aria-controls="history-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 8V5a2 2 0 0 1 2-2h5l2 2h6"/></svg><span>Phiên</span></button>
+  </nav>
+  <dialog id="entry-options" class="options-dialog" aria-labelledby="options-title">
+    <h2 id="options-title">Bì &amp; phân loại</h2>
+    <p class="dialog-intro">Áp dụng cho mã cân đang nhập.</p>
+    <div class="row">
+      <label>Phân loại<select id="grade" name="grade" form="entry-form"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
+      <label>Bì riêng (kg)<input name="tare" form="entry-form" inputmode="decimal" placeholder="Theo mặc định" maxlength="12"></label>
+    </div>
+    <label>Ghi chú<input name="note" form="entry-form" placeholder="Ví dụ: sọt nhỏ" maxlength="160"></label>
+    <div class="dialog-actions"><button type="button" class="primary close">Xong</button></div>
+  </dialog>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <h2 id="history-title">Phiên cân</h2>
+    <div id="history-content"></div>
+    <div class="dialog-actions"><button type="button" class="secondary close">Đóng</button><button type="button" class="primary new-session">＋ Tạo phiên</button></div>
+  </dialog>
   <dialog id="session-dialog">
     <form id="session-form">
       <h2>Tạo phiên cân</h2>
