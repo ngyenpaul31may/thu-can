@@ -129,8 +129,18 @@
         <label>Loại trái cây<input name="fruit" required maxlength="60" placeholder="Ví dụ: Quýt"></label>
       </div>
       <div class="row session-date-fields">
-        <label>Ngày bán<input type="date" name="date" required></label>
-        <label>Giờ bán<input type="time" name="time" required></label>
+        <label>Ngày bán
+          <span class="session-date-control">
+            <input type="date" name="date" required>
+            <span class="session-date-display" aria-hidden="true" id="sale-date-label">Chọn ngày</span>
+          </span>
+        </label>
+        <label>Giờ bán
+          <span class="session-date-control">
+            <input type="time" name="time" required>
+            <span class="session-date-display" aria-hidden="true" id="sale-time-label">Chọn giờ</span>
+          </span>
+        </label>
       </div>
       <div class="row"><label>Đơn giá (đ/kg)<input name="price" inputmode="numeric" maxlength="9" placeholder="Tuỳ chọn"></label><label>Bì mặc định (kg)<input name="tare" inputmode="decimal" maxlength="12" placeholder="0"></label></div>
       <details><summary>Cài bì theo phân loại</summary>

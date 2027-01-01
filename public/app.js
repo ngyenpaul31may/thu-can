@@ -350,6 +350,19 @@ function localDateTime(date = new Date()) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
+function syncSessionDateDisplay() {
+  const { date, time } = fields(opening);
+  const [year, month, day] = date.split('-');
+  $('#sale-date-label').textContent = date ? day + '/' + month + '/' + year : 'Chọn ngày';
+  $('#sale-time-label').textContent = time || 'Chọn giờ';
+}
+
+for (const name of ['date', 'time']) {
+  const input = opening.elements[name];
+  input.addEventListener('input', syncSessionDateDisplay);
+  input.addEventListener('change', syncSessionDateDisplay);
+}
+
 function openSessionForm(session) {
   if (historyDialog.open) historyDialog.close();
   editingSessionId = session?.id;
@@ -362,6 +375,7 @@ function openSessionForm(session) {
   $('#session-edit-note').hidden = !session;
   const [date, time] = localDateTime(session ? new Date(session.date) : undefined).split('T');
   fill(opening, { date, time });
+  syncSessionDateDisplay();
   if (session) {
     fill(opening, { buyer: session.buyer, fruit: session.fruit, price: session.price ?? '', tare: session.tare / 1000 });
     for (const [grade, field] of Object.entries(tareFields)) {
