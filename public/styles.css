@@ -411,7 +411,44 @@ button, input, select, textarea { border-radius: 12px; }
   --history-edit-outline: #c5d4c4;
 }
 #history-dialog .history-item small, #history-dialog .history p { color: var(--muted); }
-#history-dialog #sessions { max-height: 45dvh; overflow-y: auto; }
+#history-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  min-height: min(39dvh, 330px);
+}
+#history-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px;
+  margin: -2px;
+}
+#history-dialog #sessions { max-height: none; overflow: visible; }
+#history-dialog .dialog-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-shrink: 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.history-empty { display: grid; gap: 4px; justify-items: center; text-align: center; }
+.history-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--forest);
+  font-size: 21px;
+}
+#history-dialog .history-empty {
+  padding: 16px 10px;
+  background: #f5f8f2;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--forest);
+}
 .bottom-nav { display: none; }
 .bottom-nav svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .bottom-nav svg circle { fill: #fff; }

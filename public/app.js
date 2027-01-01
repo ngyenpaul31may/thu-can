@@ -180,7 +180,10 @@ function sortedSessions() {
 
 function renderHistory() {
   const list = el('div', null, 'history-list');
-  const query = $('#search').value.trim().toLocaleLowerCase('vi');
+  const search = $('#search');
+  search.hidden = sessions.size === 0;
+  if (search.hidden) search.value = '';
+  const query = search.value.trim().toLocaleLowerCase('vi');
   for (const session of sortedSessions()) {
     const date = shortDate.format(new Date(session.date));
     const key = [session.buyer, session.fruit, session.date, date].join(' ').toLocaleLowerCase('vi');
@@ -201,7 +204,19 @@ function renderHistory() {
     row.append(button, edit);
     list.append(row);
   }
-  if (!list.childElementCount) list.append(el('p', query ? 'Không tìm thấy phiên phù hợp.' : 'Chưa có phiên cân.'));
+  if (!list.childElementCount) {
+    const empty = el('div', null, 'history-empty');
+    if (search.hidden) {
+      const icon = el('span', '▥', 'history-empty-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      empty.append(icon, el('strong', 'Chưa có phiên cân'),
+        el('p', 'Tạo phiên đầu tiên để bắt đầu ghi cân.'));
+    } else {
+      empty.append(el('strong', 'Không tìm thấy phiên'),
+        el('p', 'Thử tên thương lái hoặc ngày khác.'));
+    }
+    list.append(empty);
+  }
   $('#sessions').replaceChildren(list);
 }
 
