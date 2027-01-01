@@ -159,7 +159,24 @@ dialog::backdrop { background: #112b23a0; }
 .panel h2 { margin-bottom: 10px; }
 .section-heading h2 { margin: 0; }
 #entry-message { margin: 0 0 6px; }
-#reload-app { align-self: start; margin-bottom: 8px; }
+#reload-app { width: 100%; margin-top: 8px; color: var(--forest); }
+.history[data-update="true"] > summary::after,
+#open-history[data-update="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.history[data-update="true"] > summary::after { margin-inline-start: 7px; background: var(--lime); }
+#open-history[data-update="true"] { position: relative; }
+#open-history[data-update="true"]::after {
+  position: absolute;
+  top: 5px;
+  right: calc(50% - 17px);
+  background: #517b2f;
+  box-shadow: 0 0 0 2px white;
+}
 .status-line {
   order: 1;
   display: flex;
@@ -202,12 +219,11 @@ dialog details .row + .row { margin-top: 6px; }
   padding-block: 6px;
   -webkit-appearance: none;
   appearance: none;
-  text-align: start;
 }
 .session-date-fields input::-webkit-date-and-time-value {
   min-width: 0;
   margin: 0;
-  text-align: start;
+  text-align: center;
 }
 .session-date-fields input::-webkit-calendar-picker-indicator {
   margin: 0;
@@ -445,7 +461,7 @@ button, input, select, textarea { border-radius: 12px; }
 .history-edit:hover { background: var(--history-hover, #285243); }
 .session-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .session-actions button { padding-inline: 8px; }
-#session-delete-action { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); text-align: right; }
+#session-delete-action { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); text-align: center; }
 .danger-outline, .danger-button { padding: 8px 12px; border: 1px solid #a64234; }
 .danger-outline { color: #932e22; background: #fff7f5; }
 .danger-outline:hover { background: #fce8e3; }
@@ -472,3 +488,7 @@ button, input, select, textarea { border-radius: 12px; }
 @media (min-width: 720px) and (max-width: 949px) {
   .history-row { flex: 0 0 min(220px, 78%); }
 }
+
+#session-form-title, #session-form label, #session-form label input,
+#session-form .form-message, #session-edit-note { text-align: center; }
+#session-form summary { text-align: center; list-style-position: inside; }

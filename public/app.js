@@ -690,7 +690,13 @@ async function start() {
     reload.onclick = () => location.reload();
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       const next = navigator.serviceWorker.controller;
-      if (next && controller && next !== controller) reload.hidden = false;
+      if (next && controller && next !== controller) {
+        reload.hidden = false;
+        history.dataset.update = 'true';
+        const historyButton = $('#open-history');
+        historyButton.dataset.update = 'true';
+        historyButton.setAttribute('aria-label', 'Phiên, có bản cập nhật');
+      }
       controller = next;
       ready();
     });
