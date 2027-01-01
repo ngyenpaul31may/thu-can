@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173c31">
+  <title>Thu Cân — Sổ cân trái cây</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">▥</span><span>Thu Cân<small>Sổ cân trái cây</small></span></a>
+    <button class="new-session primary" id="new-session">＋ Tạo phiên cân</button>
+    <details class="history" id="history" open>
+      <summary>Lịch sử phiên cân</summary>
+      <input id="search" type="search" placeholder="Tìm theo tên, ngày…" aria-label="Tìm phiên cân">
+      <div id="sessions"></div>
+    </details>
+    <div class="offline" id="offline" role="status">Đang chuẩn bị offline…</div>
+  </aside>
+  <main>
+    <header class="topbar"><span>SỔ CÂN <span class="slash">/</span> <strong id="breadcrumb">Tổng quan</strong></span><span id="connection"></span></header>
+    <div class="workspace">
+      <div class="alert" id="storage-error" role="alert" hidden></div>
+      <section class="empty" id="empty" hidden>
+        <span class="empty-icon" aria-hidden="true">▥</span>
+        <h1>Bắt đầu phiên cân</h1>
+        <p>Tạo phiên để ghi lại số ký từng sọt, tính tổng và đối soát với thương lái.</p>
+        <button class="primary new-session">＋ Tạo phiên cân</button>
+      </section>
+      <section id="active" hidden>
+        <div class="heading">
+          <div><div class="eyebrow" id="session-date"></div><h1 id="session-name"></h1><p id="session-meta"></p></div>
+          <button class="secondary" id="share">Chia sẻ bảng kê</button>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <div class="columns">
+          <section class="panel entry">
+            <h2>Ghi mã cân <span id="next-code"></span></h2>
+            <form id="entry-form">
+              <label for="gross">Khối lượng thô</label>
+              <div class="weight"><input id="gross" name="gross" inputmode="decimal" placeholder="0,0" required autocomplete="off" maxlength="12"><span>kg</span></div>
+              <div class="keypad" id="keypad" aria-label="Bàn phím số"></div>
+              <details class="entry-options" id="entry-options" open>
+                <summary>Bì, phân loại và ghi chú</summary>
+                <div class="row">
+                  <label>Phân loại<select id="grade" name="grade"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
+                  <label>Bì riêng (kg)<input name="tare" inputmode="decimal" placeholder="Theo mặc định" maxlength="12"></label>
+                </div>
+                <label>Ghi chú<input name="note" placeholder="Ví dụ: sọt nhỏ" maxlength="160"></label>
+              </details>
+              <button class="primary save" type="submit" id="add-entry">Ghi mã cân</button>
+              <p class="form-message" id="entry-message" role="status"></p>
+            </form>
+          </section>
+          <div class="stack">
+            <section class="panel ledger">
+              <div class="section-heading"><h2>Sổ cân</h2><button class="text-button" id="undo" disabled>Hoàn tác</button></div>
+              <div id="ledger"></div>
+            </section>
+            <section class="panel">
+              <h2>Đối soát với thương lái</h2>
+              <form id="compare-form">
+                <div class="row"><label>Số mã bên lái<input name="count" inputmode="numeric" maxlength="8" placeholder="Số sọt / lần cân"></label><label>Tổng ký thực bên lái<input name="net" inputmode="decimal" maxlength="12" placeholder="kg"></label></div>
+                <p id="comparison" class="comparison" role="status"></p>
+              </form>
+            </section>
+            <button class="secondary export" id="export">Tải bảng kê CSV</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="session-dialog">
+    <form id="session-form">
+      <h2>Tạo phiên cân</h2>
+      <label>Thương lái<input name="buyer" required maxlength="100" placeholder="Tên thương lái"></label>
+      <label>Loại trái cây<input name="fruit" required maxlength="60" placeholder="Ví dụ: Quýt"></label>
+      <label>Ngày giờ bán<input type="datetime-local" name="date" required></label>
+      <div class="row"><label>Đơn giá (đ/kg)<input name="price" inputmode="numeric" maxlength="9" placeholder="Tuỳ chọn"></label><label>Bì mặc định (kg)<input name="tare" inputmode="decimal" maxlength="12" placeholder="0"></label></div>
+      <details><summary>Cài bì theo phân loại</summary>
+        <div class="row"><label>Hàng xô (kg)<input name="bulkTare" inputmode="decimal" maxlength="12"></label><label>Hàng đẹp (kg)<input name="premiumTare" inputmode="decimal" maxlength="12"></label></div>
+        <div class="row"><label>Hàng dạt (kg)<input name="rejectTare" inputmode="decimal" maxlength="12"></label><label>Khác (kg)<input name="otherTare" inputmode="decimal" maxlength="12"></label></div>
+      </details>
+      <p class="form-message" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="secondary close">Huỷ</button><button class="primary" type="submit">Tạo phiên</button></div>
+    </form>
+  </dialog>
+  <dialog id="edit-dialog">
+    <form id="edit-form">
+      <h2 id="edit-title">Sửa mã cân</h2>
+      <div class="row"><label>Khối lượng thô (kg)<input name="gross" inputmode="decimal" required maxlength="12"></label><label>Bì (kg)<input name="tare" inputmode="decimal" required maxlength="12"></label></div>
+      <label>Phân loại<select name="grade"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
+      <label>Ghi chú<input name="note" maxlength="160"></label>
+      <p class="form-message" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="secondary close">Huỷ</button><button class="primary" type="submit">Lưu chỉnh sửa</button></div>
+    </form>
+  </dialog>
+  <dialog id="share-dialog">
+    <div><h2>Bảng kê phiên cân</h2><textarea id="summary-text" readonly aria-label="Bảng kê phiên cân" rows="9"></textarea>
+    <div class="dialog-actions"><button class="secondary close">Đóng</button><button class="primary" id="copy">Sao chép</button></div><p class="form-message" id="share-message" role="status"></p></div>
+  </dialog>
+</body>
+</html>
