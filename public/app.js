@@ -27,6 +27,7 @@ let activeId;
 let editNumber;
 let editingSessionId;
 let deleteTarget;
+let priceInThousands = false;
 let saveMessage = 0;
 const compactNav = matchMedia('(max-width: 949px)');
 
@@ -119,6 +120,43 @@ function integer(value, label) {
   if (!/^\d{1,9}$/.test(value)) throw new InputError(label + ' cần là số nguyên không âm.');
   return Number(value);
 }
+
+function parsePrice(value, inThousands) {
+  const text = value.trim();
+  if (!text) return null;
+  if (!inThousands && !/k$/i.test(text)) return integer(text, 'Đơn giá');
+  const amount = grams(text.replace(/k$/i, '').trimEnd(), 'Đơn giá theo nghìn đồng');
+  if (amount > 999999999) throw new InputError('Đơn giá tối đa là 999.999.999 đ/kg.');
+  return amount;
+}
+
+const priceInput = $('#session-price');
+const priceUnit = $('#price-thousands');
+
+function syncPricePreview() {
+  const preview = $('#price-preview');
+  priceUnit.setAttribute('aria-pressed', String(priceInThousands || /k$/i.test(priceInput.value.trim())));
+  let amount;
+  try {
+    amount = parsePrice(priceInput.value, priceInThousands);
+  } catch {
+    amount = null;
+  }
+  preview.hidden = amount == null;
+  preview.textContent = amount == null ? '' : money.format(amount) + '/kg';
+}
+
+priceInput.addEventListener('input', syncPricePreview);
+priceUnit.onclick = () => {
+  const text = priceInput.value.trim();
+  if (/k$/i.test(text)) {
+    priceInput.value = text.slice(0, -1).trimEnd();
+    priceInThousands = false;
+  } else {
+    priceInThousands = !priceInThousands;
+  }
+  syncPricePreview();
+};
 
 function kg(g) {
   return quantities.format(g / 1000) + ' kg';
@@ -402,6 +440,7 @@ function openSessionForm(session) {
   if (historyDialog.open) historyDialog.close();
   editingSessionId = session?.id;
   opening.reset();
+  priceInThousands = false;
   opening.querySelector('details').open = false;
   opening.querySelector('.form-message').textContent = '';
   $('#session-form-title').textContent = session ? 'Sửa phiên cân' : 'Tạo phiên cân';
@@ -421,6 +460,7 @@ function openSessionForm(session) {
       if (tare != null) opening.elements[field].value = tare / 1000;
     }
   }
+  syncPricePreview();
   openDialog(sessionDialog);
 }
 
@@ -453,7 +493,7 @@ opening.onsubmit = async (event) => {
     const details = {
       buyer: values.buyer.trim(), fruit: values.fruit.trim(), recorder: values.recorder.trim(),
       date: date.toISOString(), gradeTares,
-      price: values.price.trim() ? integer(values.price.trim(), 'Đơn giá') : null,
+      price: parsePrice(values.price, priceInThousands),
       tare: values.tare.trim() ? grams(values.tare, 'Bì mặc định') : 0
     };
     await change(id, (current) => {

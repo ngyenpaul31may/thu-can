@@ -143,7 +143,17 @@
           </span>
         </label>
       </div>
-      <div class="row"><label>Đơn giá (đ/kg)<input name="price" inputmode="numeric" maxlength="9" placeholder="Tuỳ chọn"></label><label>Bì mặc định (kg)<input name="tare" inputmode="decimal" maxlength="12" placeholder="0"></label></div>
+      <div class="row">
+        <div>
+          <label for="session-price">Đơn giá (đ/kg)</label>
+          <div class="session-price-input">
+            <input id="session-price" name="price" inputmode="decimal" maxlength="12" placeholder="VD: 25k" autocomplete="off" aria-describedby="price-preview">
+            <button class="secondary" id="price-thousands" type="button" aria-pressed="false" aria-label="Đơn vị nghìn đồng">k</button>
+          </div>
+          <p id="price-preview" hidden></p>
+        </div>
+        <label>Bì mặc định (kg)<input name="tare" inputmode="decimal" maxlength="12" placeholder="0"></label>
+      </div>
       <details><summary>Cài bì theo phân loại</summary>
         <div class="row"><label>Hàng xô (kg)<input name="bulkTare" inputmode="decimal" maxlength="12"></label><label>Hàng đẹp (kg)<input name="premiumTare" inputmode="decimal" maxlength="12"></label></div>
         <div class="row"><label>Hàng dạt (kg)<input name="rejectTare" inputmode="decimal" maxlength="12"></label><label>Khác (kg)<input name="otherTare" inputmode="decimal" maxlength="12"></label></div>

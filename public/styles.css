@@ -595,3 +595,14 @@ button, input, select, textarea { border-radius: 12px; }
   .metrics-wide .metric { padding-inline: 8px; }
   .metrics-wide .metric strong { --metric-font: 18px; }
 }
+
+.session-price-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  margin-top: 4px;
+}
+.session-price-input input { text-align: center; padding-inline: 4px; }
+#price-thousands { min-width: 44px; padding: 0 8px; }
+#price-thousands[aria-pressed="true"] { background: #e3f0d0; border-color: #94b577; }
+#price-preview { margin-top: 3px; color: var(--muted); font-size: 12px; text-align: center; }
