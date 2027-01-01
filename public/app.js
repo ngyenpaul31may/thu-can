@@ -360,7 +360,8 @@ function openSessionForm(session) {
   $('#save-session').textContent = session ? 'Lưu thay đổi' : 'Tạo phiên';
   $('#session-delete-action').hidden = !session;
   $('#session-edit-note').hidden = !session;
-  opening.elements.date.value = localDateTime(session ? new Date(session.date) : undefined);
+  const [date, time] = localDateTime(session ? new Date(session.date) : undefined).split('T');
+  fill(opening, { date, time });
   if (session) {
     fill(opening, { buyer: session.buyer, fruit: session.fruit, price: session.price ?? '', tare: session.tare / 1000 });
     for (const [grade, field] of Object.entries(tareFields)) {
@@ -389,7 +390,8 @@ opening.onsubmit = async (event) => {
   save.disabled = remove.disabled = true;
   try {
     if (!values.buyer.trim() || !values.fruit.trim()) throw new InputError('Nhập thương lái và loại trái cây.');
-    const date = new Date(values.date);
+    const local = values.date + 'T' + values.time;
+    const date = new Date(local);
     if (!Number.isFinite(date.getTime())) throw new InputError('Ngày giờ bán không hợp lệ.');
     const gradeTares = {};
     for (const [grade, field] of Object.entries(tareFields)) {
@@ -403,7 +405,7 @@ opening.onsubmit = async (event) => {
     };
     await change(id, (current) => {
       if (current) {
-        if (values.date === localDateTime(new Date(current.date))) details.date = current.date;
+        if (local === localDateTime(new Date(current.date))) details.date = current.date;
         return { ...current, ...details };
       }
       return {

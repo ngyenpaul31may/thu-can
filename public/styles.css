@@ -193,7 +193,26 @@ dialog form > .row, dialog form > label { margin-bottom: 8px; }
 dialog h2 { margin-bottom: 10px; }
 dialog h2[tabindex="-1"]:focus { outline: none; }
 dialog details .row + .row { margin-top: 6px; }
-dialog input[type="datetime-local"] { display: block; }
+.session-date-fields input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding-block: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: start;
+}
+.session-date-fields input::-webkit-date-and-time-value {
+  min-width: 0;
+  margin: 0;
+  text-align: start;
+}
+.session-date-fields input::-webkit-calendar-picker-indicator {
+  margin: 0;
+  padding: 0;
+}
 .dialog-actions { margin-top: 10px; }
 
 @media (min-width: 720px) {
