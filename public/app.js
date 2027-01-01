@@ -13,6 +13,7 @@ const quantities = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 });
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 const dated = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short', dateStyle: 'medium' });
 const shortDate = new Intl.DateTimeFormat('vi-VN');
+const shortTime = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short' });
 const blankDraft = { gross: '', tare: '', grade: 'Hàng xô', note: '' };
 const blankCompare = { count: '', net: '' };
 let sessions = new Map();
@@ -185,7 +186,10 @@ function showSession(id) {
 
   try { sessionStorage.setItem('thu-can-session', id); } catch {}
   $('#session-name').textContent = session.buyer;
-  $('#session-date').textContent = dated.format(new Date(session.date));
+  const date = new Date(session.date);
+  $('#session-date').dateTime = session.date;
+  $('#session-day').textContent = shortDate.format(date);
+  $('#session-hour').textContent = shortTime.format(date);
   $('#session-meta').textContent = session.fruit + ' · Bì mặc định ' + kg(session.tare)
     + (session.price == null ? '' : ' · ' + money.format(session.price) + '/kg');
   fill(entry, session.draft ?? blankDraft);
@@ -547,6 +551,7 @@ function connection() {
   const badge = $('#connection');
   badge.textContent = navigator.onLine ? 'Có mạng' : 'Mất mạng';
   badge.dataset.online = String(navigator.onLine);
+  badge.parentElement.dataset.online = badge.dataset.online;
 }
 
 async function start() {
@@ -572,7 +577,10 @@ async function start() {
   try {
     let controller = navigator.serviceWorker.controller;
     const ready = () => {
-      if (navigator.serviceWorker.controller) offline.textContent = '● Sẵn sàng dùng offline';
+      if (navigator.serviceWorker.controller) {
+        offline.textContent = '● Sẵn sàng offline';
+        offline.dataset.ready = 'true';
+      }
     };
     const reload = $('#reload-app');
     reload.onclick = () => location.reload();
