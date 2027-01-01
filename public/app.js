@@ -15,8 +15,7 @@ let sessions = new Map();
 let activeId;
 let editNumber;
 let saveMessage = 0;
-const compactNav = matchMedia('(max-width: 1099px)');
-const phone = matchMedia('(max-width: 719px)');
+const compactNav = matchMedia('(max-width: 949px)');
 
 function setDisclosure(selector, media) {
   const details = $(selector);
@@ -25,7 +24,19 @@ function setDisclosure(selector, media) {
 }
 
 setDisclosure('#history', compactNav);
-setDisclosure('#entry-options', phone);
+const views = [...document.querySelectorAll('.views button')];
+
+function showView(view) {
+  $('.columns').dataset.view = view;
+  for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+}
+
+for (const button of views) {
+  button.onclick = () => {
+    showView(button.dataset.view);
+    if (compactNav.matches) $('#history').open = false;
+  };
+}
 
 function el(tag, value, className) {
   const element = document.createElement(tag);
@@ -133,7 +144,8 @@ function renderHistory() {
 function showSession(id) {
   activeId = id;
   const session = sessions.get(id);
-  $('#breadcrumb').textContent = session ? 'Phiên cân' : 'Tổng quan';
+  showView('weigh');
+  $('#entry-options').open = false;
   $('#empty').hidden = Boolean(session);
   $('#active').hidden = !session;
   renderHistory();

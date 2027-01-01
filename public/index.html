@@ -17,10 +17,12 @@
       <input id="search" type="search" placeholder="Tìm theo tên, ngày…" aria-label="Tìm phiên cân">
       <div id="sessions"></div>
     </details>
-    <div class="offline" id="offline" role="status">Đang chuẩn bị offline…</div>
+    <div class="status-line">
+      <span class="offline" id="offline" role="status">Đang chuẩn bị offline…</span>
+      <span id="connection"></span>
+    </div>
   </aside>
   <main>
-    <header class="topbar"><span>SỔ CÂN <span class="slash">/</span> <strong id="breadcrumb">Tổng quan</strong></span><span id="connection"></span></header>
     <div class="workspace">
       <div class="alert" id="storage-error" role="alert" hidden></div>
       <section class="empty" id="empty" hidden>
@@ -32,17 +34,22 @@
       <section id="active" hidden>
         <div class="heading">
           <div><div class="eyebrow" id="session-date"></div><h1 id="session-name"></h1><p id="session-meta"></p></div>
-          <button class="secondary" id="share">Chia sẻ bảng kê</button>
         </div>
         <div class="metrics" id="metrics"></div>
-        <div class="columns">
-          <section class="panel entry">
+        <nav class="views" aria-label="Màn hình phiên cân">
+          <button type="button" data-view="weigh" aria-controls="weigh" aria-pressed="true">Ghi cân</button>
+          <button type="button" data-view="records" aria-controls="records" aria-pressed="false">Sổ cân</button>
+          <button type="button" data-view="review" aria-controls="review" aria-pressed="false">Đối soát</button>
+        </nav>
+        <div class="columns" data-view="weigh">
+          <section class="panel entry" id="weigh">
             <h2>Ghi mã cân <span id="next-code"></span></h2>
             <form id="entry-form">
-              <label for="gross">Khối lượng thô</label>
+              <label for="gross" class="visually-hidden">Khối lượng thô</label>
               <div class="weight"><input id="gross" name="gross" inputmode="decimal" placeholder="0,0" required autocomplete="off" maxlength="12"><span>kg</span></div>
               <div class="keypad" id="keypad" aria-label="Bàn phím số"></div>
-              <details class="entry-options" id="entry-options" open>
+              <button class="primary save" type="submit" id="add-entry">Ghi mã cân</button>
+              <details class="entry-options" id="entry-options">
                 <summary>Bì, phân loại và ghi chú</summary>
                 <div class="row">
                   <label>Phân loại<select id="grade" name="grade"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
@@ -50,23 +57,25 @@
                 </div>
                 <label>Ghi chú<input name="note" placeholder="Ví dụ: sọt nhỏ" maxlength="160"></label>
               </details>
-              <button class="primary save" type="submit" id="add-entry">Ghi mã cân</button>
               <p class="form-message" id="entry-message" role="status"></p>
             </form>
           </section>
           <div class="stack">
-            <section class="panel ledger">
+            <section class="panel ledger" id="records">
               <div class="section-heading"><h2>Sổ cân</h2><button class="text-button" id="undo" disabled>Hoàn tác</button></div>
-              <div id="ledger"></div>
+              <div id="ledger" tabindex="0" role="region" aria-label="Danh sách mã cân"></div>
             </section>
-            <section class="panel">
+            <section class="panel" id="review">
               <h2>Đối soát với thương lái</h2>
               <form id="compare-form">
                 <div class="row"><label>Số mã bên lái<input name="count" inputmode="numeric" maxlength="8" placeholder="Số sọt / lần cân"></label><label>Tổng ký thực bên lái<input name="net" inputmode="decimal" maxlength="12" placeholder="kg"></label></div>
                 <p id="comparison" class="comparison" role="status"></p>
               </form>
+              <div class="review-actions">
+                <button class="secondary" id="share">Chia sẻ bảng kê</button>
+                <button class="secondary" id="export">Tải bảng kê CSV</button>
+              </div>
             </section>
-            <button class="secondary export" id="export">Tải bảng kê CSV</button>
           </div>
         </div>
       </section>
@@ -75,8 +84,10 @@
   <dialog id="session-dialog">
     <form id="session-form">
       <h2>Tạo phiên cân</h2>
-      <label>Thương lái<input name="buyer" required maxlength="100" placeholder="Tên thương lái"></label>
-      <label>Loại trái cây<input name="fruit" required maxlength="60" placeholder="Ví dụ: Quýt"></label>
+      <div class="row">
+        <label>Thương lái<input name="buyer" required maxlength="100" placeholder="Tên thương lái"></label>
+        <label>Loại trái cây<input name="fruit" required maxlength="60" placeholder="Ví dụ: Quýt"></label>
+      </div>
       <label>Ngày giờ bán<input type="datetime-local" name="date" required></label>
       <div class="row"><label>Đơn giá (đ/kg)<input name="price" inputmode="numeric" maxlength="9" placeholder="Tuỳ chọn"></label><label>Bì mặc định (kg)<input name="tare" inputmode="decimal" maxlength="12" placeholder="0"></label></div>
       <details><summary>Cài bì theo phân loại</summary>
