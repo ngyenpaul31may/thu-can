@@ -542,7 +542,9 @@ $('#export').onclick = () => {
 };
 
 function connection() {
-  $('#connection').textContent = navigator.onLine ? 'Có mạng' : 'Mất mạng';
+  const badge = $('#connection');
+  badge.textContent = navigator.onLine ? 'Có mạng' : 'Mất mạng';
+  badge.dataset.online = String(navigator.onLine);
 }
 
 async function start() {

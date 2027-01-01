@@ -10,17 +10,19 @@
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">▥</span><span>Thu Cân<small>Sổ cân trái cây</small></span></a>
+    <div class="sidebar-identity">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">▥</span><span>Thu Cân<small>Sổ cân trái cây</small></span></a>
+      <div class="status-line">
+        <span class="offline" id="offline" role="status">Đang chuẩn bị offline…</span>
+        <span id="connection"></span>
+      </div>
+    </div>
     <button class="new-session primary" id="new-session">＋ Tạo phiên cân</button>
     <details class="history" id="history" open>
       <summary>Lịch sử phiên cân</summary>
       <input id="search" type="search" placeholder="Tìm theo tên, ngày…" aria-label="Tìm phiên cân">
       <div id="sessions"></div>
     </details>
-    <div class="status-line">
-      <span class="offline" id="offline" role="status">Đang chuẩn bị offline…</span>
-      <span id="connection"></span>
-    </div>
   </aside>
   <main>
     <div class="workspace">
