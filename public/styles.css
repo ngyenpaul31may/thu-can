@@ -66,10 +66,18 @@ h1, h2, p { margin: 0; }
 }
 h1 { font-size: clamp(29px, 4vw, 46px); letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; }
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-.metric { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.metric { container-type: inline-size; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
 .metric.emphasis { background: var(--forest); color: white; border-color: var(--forest); }
 .metric span { font-size: 13px; }
-.metric strong { font-size: clamp(19px, 2.5vw, 28px); display: block; margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric strong {
+  --metric-font: clamp(19px, 2.5vw, 28px);
+  font-size: var(--metric-font);
+  font-size: min(var(--metric-font), calc(148cqi / var(--metric-length)));
+  display: block;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .columns { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr); gap: 16px; align-items: start; }
 .panel { background: white; border: 1px solid var(--line); border-radius: 15px; padding: clamp(14px, 2vw, 22px); min-width: 0; }
 .panel h2, dialog h2 { font-size: 19px; margin-bottom: 14px; }
@@ -302,7 +310,7 @@ dialog details .row + .row { margin-top: 6px; }
   .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 7px; }
   .metric { padding: 5px; border-radius: 8px; }
   .metric span { display: block; font-size: 11px; line-height: 1.1; }
-  .metric strong { font-size: clamp(13px, 3.6vw, 18px); margin-top: 3px; }
+  .metric strong { --metric-font: clamp(13px, 3.6vw, 18px); margin-top: 3px; }
   .columns[data-view="weigh"] .stack,
   .columns:not([data-view="weigh"]) #weigh,
   .columns:not([data-view="records"]) #records,
@@ -542,3 +550,9 @@ button, input, select, textarea { border-radius: 12px; }
 #session-form-title, #session-form label, #session-form label input,
 #session-form .form-message, #session-edit-note { text-align: center; }
 #session-form summary { text-align: center; list-style-position: inside; }
+
+@media (max-width: 719px) and (orientation: portrait) {
+  .metrics.metrics-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metrics-wide .metric { padding-inline: 8px; }
+  .metrics-wide .metric strong { --metric-font: 18px; }
+}

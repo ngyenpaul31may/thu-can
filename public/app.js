@@ -235,18 +235,26 @@ function showSession(id) {
 
 function metric(label, value, emphasis = false) {
   const item = el('div', null, emphasis ? 'metric emphasis' : 'metric');
+  item.style.setProperty('--metric-length', String(value.length));
   item.append(el('span', label), el('strong', value));
   return item;
 }
 
 function renderSession(session) {
   const sum = totals(session.items);
-  $('#metrics').replaceChildren(
-    metric('Số mã cân', quantities.format(sum.count)),
-    metric('Ký thô', kg(sum.gross)),
-    metric('Ký thực', kg(sum.net), true),
-    metric(session.price == null ? 'Tổng bì' : 'Thành tiền',
-      session.price == null ? kg(sum.tare) : money.format(payable(sum.net, session.price)))
+  const metrics = $('#metrics');
+  const values = [
+    quantities.format(sum.count),
+    quantities.format(sum.gross / 1000),
+    quantities.format(sum.net / 1000),
+    quantities.format(session.price == null ? sum.tare / 1000 : payable(sum.net, session.price))
+  ];
+  metrics.classList.toggle('metrics-wide', values.some((value) => value.length >= 9));
+  metrics.replaceChildren(
+    metric('Số mã cân', values[0]),
+    metric('Ký thô (kg)', values[1]),
+    metric('Ký thực (kg)', values[2], true),
+    metric(session.price == null ? 'Tổng bì (kg)' : 'Thành tiền (đ)', values[3])
   );
   $('#next-code').textContent = code(session.next);
   $('#undo').disabled = !session.undo;
