@@ -113,9 +113,9 @@
     <div id="history-content"></div>
     <div class="dialog-actions"><button type="button" class="secondary close">Đóng</button><button type="button" class="primary new-session">＋ Tạo phiên</button></div>
   </dialog>
-  <dialog id="session-dialog">
+  <dialog id="session-dialog" aria-labelledby="session-form-title">
     <form id="session-form">
-      <h2>Tạo phiên cân</h2>
+      <h2 id="session-form-title">Tạo phiên cân</h2>
       <div class="row">
         <label>Thương lái<input name="buyer" required maxlength="100" placeholder="Tên thương lái"></label>
         <label>Loại trái cây<input name="fruit" required maxlength="60" placeholder="Ví dụ: Quýt"></label>
@@ -126,8 +126,24 @@
         <div class="row"><label>Hàng xô (kg)<input name="bulkTare" inputmode="decimal" maxlength="12"></label><label>Hàng đẹp (kg)<input name="premiumTare" inputmode="decimal" maxlength="12"></label></div>
         <div class="row"><label>Hàng dạt (kg)<input name="rejectTare" inputmode="decimal" maxlength="12"></label><label>Khác (kg)<input name="otherTare" inputmode="decimal" maxlength="12"></label></div>
       </details>
+      <p class="dialog-intro" id="session-edit-note" hidden>Bì mới áp dụng cho mã nhập sau. Đổi đơn giá sẽ cập nhật thành tiền của cả phiên.</p>
       <p class="form-message" role="status"></p>
-      <div class="dialog-actions"><button type="button" class="secondary close">Huỷ</button><button class="primary" type="submit">Tạo phiên</button></div>
+      <div class="dialog-actions session-actions">
+        <button class="text-button danger" type="button" id="delete-session" hidden>Xóa phiên</button>
+        <button class="secondary close" type="button">Huỷ</button>
+        <button class="primary" id="save-session" type="submit">Tạo phiên</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-session-dialog" aria-labelledby="delete-session-title" aria-describedby="delete-session-summary">
+    <form id="delete-session-form">
+      <h2 id="delete-session-title">Xóa phiên cân?</h2>
+      <p id="delete-session-summary"></p>
+      <p class="form-message" role="status"></p>
+      <div class="dialog-actions">
+        <button class="secondary close" type="button" autofocus>Giữ phiên</button>
+        <button class="danger-button" type="submit">Xóa phiên</button>
+      </div>
     </form>
   </dialog>
   <dialog id="edit-dialog">

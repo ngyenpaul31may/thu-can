@@ -31,7 +31,8 @@ export async function writeSession(id, update) {
     request.onsuccess = () => {
       try {
         result = update(request.result);
-        store.put(result);
+        if (result === null) store.delete(id);
+        else store.put(result);
       } catch (error) {
         validationError = error;
         transaction.abort();

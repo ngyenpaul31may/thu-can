@@ -391,3 +391,17 @@ button, input, select, textarea { border-radius: 12px; }
   .sidebar-identity { gap: 5px; padding-left: 0; }
   .sidebar-identity .brand-mark { position: static; transform: none; }
 }
+
+.history-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center; }
+.history-row .history-item { width: 100%; max-width: none; }
+.history-edit { min-width: 44px; color: #e3f0e8; }
+.history-edit:hover:not(:disabled) { color: var(--forest); }
+#history-dialog .history-edit { color: var(--forest); }
+.session-actions { flex-wrap: wrap; }
+.session-actions .danger { margin-right: auto; color: #9b382c; }
+.danger-button { padding: 8px 14px; color: white; background: #9b382c; border: 1px solid #8b3127; }
+#delete-session-summary { overflow-wrap: anywhere; }
+#session-edit-note { margin: 8px 0 0; font-size: 13px; }
+@media (min-width: 720px) and (max-width: 949px) {
+  .history-row { flex: 0 0 min(220px, 78%); }
+}

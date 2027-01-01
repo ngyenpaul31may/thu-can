@@ -9,6 +9,9 @@ const entry = $('#entry-form');
 const compare = $('#compare-form');
 const opening = $('#session-form');
 const editing = $('#edit-form');
+const sessionDialog = $('#session-dialog');
+const deleteSessionDialog = $('#delete-session-dialog');
+const deleting = $('#delete-session-form');
 const quantities = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 });
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 const dated = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short', dateStyle: 'medium' });
@@ -16,9 +19,14 @@ const shortDate = new Intl.DateTimeFormat('vi-VN');
 const shortTime = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short' });
 const blankDraft = { gross: '', tare: '', grade: 'Hàng xô', note: '' };
 const blankCompare = { count: '', net: '' };
+const tareFields = {
+  'Hàng xô': 'bulkTare', 'Hàng đẹp': 'premiumTare', 'Hàng dạt': 'rejectTare', 'Khác': 'otherTare'
+};
 let sessions = new Map();
 let activeId;
 let editNumber;
+let editingSessionId;
+let deleteTarget;
 let saveMessage = 0;
 const compactNav = matchMedia('(max-width: 949px)');
 
@@ -145,17 +153,25 @@ function report(error, element) {
   console.error(error);
 }
 
-async function change(id, update) {
-  const updated = await writeSession(id, update);
-  sessions.set(id, updated);
+async function change(id, update, create = false) {
+  const updated = await writeSession(id, (current) => {
+    if (!current && !create) throw new InputError('Phiên này đã bị xóa. Hãy tải lại danh sách phiên.');
+    return update(current);
+  });
+  if (updated === null) sessions.delete(id);
+  else sessions.set(id, updated);
   $('#storage-error').hidden = true;
   return updated;
+}
+
+function sortedSessions() {
+  return [...sessions.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 function renderHistory() {
   const list = el('div', null, 'history-list');
   const query = $('#search').value.trim().toLocaleLowerCase('vi');
-  for (const session of [...sessions.values()].sort((a, b) => b.date.localeCompare(a.date))) {
+  for (const session of sortedSessions()) {
     const date = shortDate.format(new Date(session.date));
     const key = [session.buyer, session.fruit, session.date, date].join(' ').toLocaleLowerCase('vi');
     if (!key.includes(query)) continue;
@@ -167,7 +183,12 @@ function renderHistory() {
       showSession(session.id);
       if (compactNav.matches && !phoneNav.matches) history.open = false;
     };
-    list.append(button);
+    const edit = el('button', 'Sửa', 'text-button history-edit');
+    edit.setAttribute('aria-label', 'Sửa phiên ' + session.buyer + ' · ' + date);
+    edit.onclick = () => openSessionForm(session);
+    const row = el('div', null, 'history-row');
+    row.append(button, edit);
+    list.append(row);
   }
   if (!list.childElementCount) list.append(el('p', query ? 'Không tìm thấy phiên phù hợp.' : 'Chưa có phiên cân.'));
   $('#sessions').replaceChildren(list);
@@ -182,9 +203,11 @@ function showSession(id) {
   $('#empty').hidden = Boolean(session);
   $('#active').hidden = !session;
   renderHistory();
+  try {
+    if (session) sessionStorage.setItem('thu-can-session', id);
+    else sessionStorage.removeItem('thu-can-session');
+  } catch {}
   if (!session) return;
-
-  try { sessionStorage.setItem('thu-can-session', id); } catch {}
   $('#session-name').textContent = session.buyer;
   const date = new Date(session.date);
   $('#session-date').dateTime = session.date;
@@ -312,20 +335,34 @@ async function updateLedger(id, update, message) {
   }
 }
 
-function localDateTime() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+function localDateTime(date = new Date()) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function openSessionForm(session) {
+  if (historyDialog.open) historyDialog.close();
+  editingSessionId = session?.id;
+  opening.reset();
+  opening.querySelector('details').open = false;
+  opening.querySelector('.form-message').textContent = '';
+  $('#session-form-title').textContent = session ? 'Sửa phiên cân' : 'Tạo phiên cân';
+  $('#save-session').textContent = session ? 'Lưu thay đổi' : 'Tạo phiên';
+  $('#delete-session').hidden = !session;
+  $('#session-edit-note').hidden = !session;
+  opening.elements.date.value = localDateTime(session ? new Date(session.date) : undefined);
+  if (session) {
+    fill(opening, { buyer: session.buyer, fruit: session.fruit, price: session.price ?? '', tare: session.tare / 1000 });
+    for (const [grade, field] of Object.entries(tareFields)) {
+      const tare = session.gradeTares?.[grade];
+      if (tare != null) opening.elements[field].value = tare / 1000;
+    }
+  }
+  sessionDialog.showModal();
 }
 
 for (const button of document.querySelectorAll('.new-session')) {
   button.disabled = true;
-  button.onclick = () => {
-    if (historyDialog.open) historyDialog.close();
-    opening.reset();
-    opening.elements.date.value = localDateTime();
-    opening.querySelector('.form-message').textContent = '';
-    $('#session-dialog').showModal();
-  };
+  button.onclick = () => openSessionForm();
 }
 for (const button of document.querySelectorAll('.close')) {
   button.onclick = () => button.closest('dialog').close();
@@ -333,32 +370,86 @@ for (const button of document.querySelectorAll('.close')) {
 
 opening.onsubmit = async (event) => {
   event.preventDefault();
-  const button = event.submitter;
+  const save = $('#save-session');
+  const remove = $('#delete-session');
+  if (save.disabled) return;
   const values = fields(opening);
-  if (button) button.disabled = true;
+  const existingId = editingSessionId;
+  save.disabled = remove.disabled = true;
   try {
     if (!values.buyer.trim() || !values.fruit.trim()) throw new InputError('Nhập thương lái và loại trái cây.');
     const date = new Date(values.date);
     if (!Number.isFinite(date.getTime())) throw new InputError('Ngày giờ bán không hợp lệ.');
-    const id = crypto.randomUUID();
     const gradeTares = {};
-    for (const [grade, field] of Object.entries({
-      'Hàng xô': 'bulkTare', 'Hàng đẹp': 'premiumTare', 'Hàng dạt': 'rejectTare', 'Khác': 'otherTare'
-    })) {
+    for (const [grade, field] of Object.entries(tareFields)) {
       if (values[field].trim()) gradeTares[grade] = grams(values[field], 'Bì ' + grade);
     }
-    await change(id, () => ({
-      id, buyer: values.buyer.trim(), fruit: values.fruit.trim(), date: date.toISOString(), gradeTares,
+    const id = existingId ?? crypto.randomUUID();
+    const details = {
+      buyer: values.buyer.trim(), fruit: values.fruit.trim(), date: date.toISOString(), gradeTares,
       price: values.price.trim() ? integer(values.price.trim(), 'Đơn giá') : null,
-      tare: values.tare.trim() ? grams(values.tare, 'Bì mặc định') : 0,
-      items: [], next: 1, draft: { ...blankDraft }, compare: { ...blankCompare }, undo: null
-    }));
-    $('#session-dialog').close();
-    showSession(id);
+      tare: values.tare.trim() ? grams(values.tare, 'Bì mặc định') : 0
+    };
+    await change(id, (current) => {
+      if (current) {
+        if (values.date === localDateTime(new Date(current.date))) details.date = current.date;
+        return { ...current, ...details };
+      }
+      return {
+        id, ...details, items: [], next: 1, draft: { ...blankDraft }, compare: { ...blankCompare }, undo: null
+      };
+    }, !existingId);
+    sessionDialog.close();
+    if (!existingId || existingId === activeId) showSession(id);
+    else renderHistory();
   } catch (error) {
     report(error, opening.querySelector('.form-message'));
   } finally {
-    if (button) button.disabled = false;
+    save.disabled = remove.disabled = false;
+  }
+};
+
+function showDeleteSummary(session) {
+  deleteTarget = { id: session.id, buyer: session.buyer, count: session.items.length };
+  $('#delete-session-summary').textContent = 'Phiên «' + session.buyer + '» và '
+    + quantities.format(session.items.length) + ' mã cân sẽ bị xóa vĩnh viễn.';
+}
+
+$('#delete-session').onclick = () => {
+  const session = sessions.get(editingSessionId);
+  if (!session) return;
+  showDeleteSummary(session);
+  deleting.querySelector('.form-message').textContent = '';
+  deleteSessionDialog.showModal();
+};
+
+deleting.onsubmit = async (event) => {
+  event.preventDefault();
+  const button = deleting.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  const target = deleteTarget;
+  const feedback = deleting.querySelector('.form-message');
+  try {
+    await change(target.id, (current) => {
+      if (current.items.length !== target.count || current.buyer !== target.buyer) {
+        showDeleteSummary(current);
+        throw new InputError('Phiên đã thay đổi. Kiểm tra lại trước khi xóa.');
+      }
+      return null;
+    });
+    deleteSessionDialog.close();
+    sessionDialog.close();
+    if (target.id === activeId) showSession(sortedSessions()[0]?.id);
+    else renderHistory();
+  } catch (error) {
+    if (error instanceof InputError) report(error, feedback);
+    else {
+      feedback.textContent = 'Chưa xóa được phiên. Hãy thử lại.';
+      console.error(error);
+    }
+  } finally {
+    button.disabled = false;
   }
 };
 
@@ -563,7 +654,7 @@ async function start() {
     sessions = new Map(stored.map((session) => [session.id, session]));
     let preferred;
     try { preferred = sessionStorage.getItem('thu-can-session'); } catch {}
-    showSession(sessions.has(preferred) ? preferred : [...stored].sort((a, b) => b.date.localeCompare(a.date))[0]?.id);
+    showSession(sessions.has(preferred) ? preferred : sortedSessions()[0]?.id);
     document.querySelectorAll('.new-session').forEach((button) => { button.disabled = false; });
   } catch (error) {
     report(error);
