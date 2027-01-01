@@ -225,7 +225,8 @@ function showSession(id) {
   $('#session-day').textContent = shortDate.format(date);
   $('#session-hour').textContent = shortTime.format(date);
   $('#session-meta').textContent = session.fruit + ' · Bì mặc định ' + kg(session.tare)
-    + (session.price == null ? '' : ' · ' + money.format(session.price) + '/kg');
+    + (session.price == null ? '' : ' · ' + money.format(session.price) + '/kg')
+    + (session.recorder ? ' · Ghi cân: ' + session.recorder : '');
   fill(entry, session.draft ?? blankDraft);
   fill(compare, session.compare ?? blankCompare);
   $('#entry-message').textContent = '';
@@ -280,13 +281,24 @@ function renderLedger(session) {
     details.append(summary);
     for (const item of [...items].sort((a, b) => b.number - a.number)) {
       const row = el('div', null, 'item');
-      const body = el('div');
+      const body = el('div', null, 'item-body');
       body.append(
         el('strong', kg(item.gross - item.tare) + ' thực'),
-        el('small', kg(item.gross) + ' thô · bì ' + kg(item.tare) + ' · ' + item.grade
-          + (item.note ? ' · ' + item.note : ''))
+        el('small', kg(item.gross) + ' thô · bì ' + kg(item.tare) + ' · ' + item.grade)
       );
-      const actions = el('div');
+      if (item.recordedAt || item.recorder) {
+        const metadata = el('small', null, 'item-recorded');
+        if (item.recordedAt) {
+          const recorded = new Date(item.recordedAt);
+          const time = el('time', shortTime.format(recorded) + ' · ' + shortDate.format(recorded));
+          time.dateTime = item.recordedAt;
+          metadata.append(time);
+        }
+        if (item.recorder) metadata.append((item.recordedAt ? ' · ' : '') + item.recorder);
+        body.append(metadata);
+      }
+      if (item.note) body.append(el('small', item.note, 'item-note'));
+      const actions = el('div', null, 'item-actions');
       const edit = el('button', 'Sửa', 'text-button');
       edit.setAttribute('aria-label', 'Sửa mã ' + code(item.number));
       edit.onclick = () => openEdit(item);
@@ -300,7 +312,7 @@ function renderLedger(session) {
         return current;
       }, 'Đã xóa ' + code(item.number) + '. Có thể hoàn tác.');
       actions.append(edit, remove);
-      row.append(el('strong', code(item.number)), body, actions);
+      row.append(el('strong', code(item.number), 'item-code'), body, actions);
       details.append(row);
     }
     return details;
@@ -377,7 +389,10 @@ function openSessionForm(session) {
   fill(opening, { date, time });
   syncSessionDateDisplay();
   if (session) {
-    fill(opening, { buyer: session.buyer, fruit: session.fruit, price: session.price ?? '', tare: session.tare / 1000 });
+    fill(opening, {
+      buyer: session.buyer, fruit: session.fruit, recorder: session.recorder ?? '',
+      price: session.price ?? '', tare: session.tare / 1000
+    });
     for (const [grade, field] of Object.entries(tareFields)) {
       const tare = session.gradeTares?.[grade];
       if (tare != null) opening.elements[field].value = tare / 1000;
@@ -413,7 +428,8 @@ opening.onsubmit = async (event) => {
     }
     const id = existingId ?? crypto.randomUUID();
     const details = {
-      buyer: values.buyer.trim(), fruit: values.fruit.trim(), date: date.toISOString(), gradeTares,
+      buyer: values.buyer.trim(), fruit: values.fruit.trim(), recorder: values.recorder.trim(),
+      date: date.toISOString(), gradeTares,
       price: values.price.trim() ? integer(values.price.trim(), 'Đơn giá') : null,
       tare: values.tare.trim() ? grams(values.tare, 'Bì mặc định') : 0
     };
@@ -514,6 +530,7 @@ entry.onsubmit = async (event) => {
   if (entryOptions.open) return;
   const id = activeId;
   const values = fields(entry);
+  const recordedAt = new Date().toISOString();
   const controls = [...entry.elements, ...optionsButtons];
   controls.forEach((control) => { control.disabled = true; });
   ++saveMessage;
@@ -521,7 +538,12 @@ entry.onsubmit = async (event) => {
   try {
     const session = await change(id, (current) => {
       added = current.next;
-      const item = { ...validWeight(values, defaultTare(current, values.grade)), number: added };
+      const item = {
+        ...validWeight(values, defaultTare(current, values.grade)),
+        number: added,
+        recordedAt,
+        recorder: current.recorder ?? ''
+      };
       current.items.push(item);
       current.next += 1;
       current.draft = { ...blankDraft, grade: item.grade };
@@ -552,7 +574,10 @@ $('#undo').onclick = () => updateLedger(activeId, (current) => {
 function openEdit(item) {
   editNumber = item.number;
   $('#edit-title').textContent = 'Sửa mã ' + code(item.number);
-  fill(editing, { gross: item.gross / 1000, tare: item.tare / 1000, grade: item.grade, note: item.note });
+  fill(editing, {
+    gross: item.gross / 1000, tare: item.tare / 1000, grade: item.grade,
+    recorder: item.recorder ?? '', note: item.note
+  });
   editing.querySelector('.form-message').textContent = '';
   openDialog($('#edit-dialog'));
 }
@@ -570,7 +595,9 @@ editing.onsubmit = async (event) => {
       const index = current.items.findIndex((item) => item.number === number);
       if (index < 0) throw new InputError('Mã cân này đã được xóa.');
       current.undo = { number, previous: current.items[index] };
-      current.items[index] = { ...validWeight(values, 0), number };
+      current.items[index] = {
+        ...current.items[index], ...validWeight(values, 0), recorder: values.recorder.trim()
+      };
       return current;
     });
     $('#edit-dialog').close();
@@ -649,9 +676,10 @@ $('#export').onclick = () => {
     ['Tổng mã', sum.count], ['Ký thô', sum.gross / 1000], ['Tổng bì', sum.tare / 1000], ['Ký thực', sum.net / 1000],
     ['Đơn giá (đ/kg)', session.price ?? ''], ['Thành tiền (đ)', session.price == null ? '' : payable(sum.net, session.price)],
     ['Số mã bên lái', session.compare?.count ?? ''], ['Tổng ký thực bên lái', session.compare?.net ?? ''], [],
-    ['Mã cân', 'Ký thô', 'Bì', 'Ký thực', 'Phân loại', 'Ghi chú'],
+    ['Mã cân', 'Ký thô', 'Bì', 'Ký thực', 'Phân loại', 'Người ghi', 'Ngày giờ ghi', 'Ghi chú'],
     ...[...session.items].sort((a, b) => a.number - b.number).map((item) => [
-      item.number, item.gross / 1000, item.tare / 1000, (item.gross - item.tare) / 1000, item.grade, item.note
+      item.number, item.gross / 1000, item.tare / 1000, (item.gross - item.tare) / 1000, item.grade,
+      item.recorder ?? '', item.recordedAt ? dated.format(new Date(item.recordedAt)) : '', item.note
     ])
   ];
   const csv = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');

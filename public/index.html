@@ -128,6 +128,7 @@
         <label>Thương lái<input name="buyer" required maxlength="100" placeholder="Tên thương lái"></label>
         <label>Loại trái cây<input name="fruit" required maxlength="60" placeholder="Ví dụ: Quýt"></label>
       </div>
+      <label>Người ghi cân<input name="recorder" maxlength="80" placeholder="Tên người ghi (tùy chọn)"></label>
       <div class="row session-date-fields">
         <label>Ngày bán
           <span class="session-date-control">
@@ -174,7 +175,10 @@
       <h2 id="edit-title" tabindex="-1" autofocus>Sửa mã cân</h2>
       <div class="row"><label>Khối lượng thô (kg)<input name="gross" inputmode="decimal" required maxlength="12"></label><label>Bì (kg)<input name="tare" inputmode="decimal" required maxlength="12"></label></div>
       <label>Phân loại<select name="grade"><option>Hàng xô</option><option>Hàng đẹp</option><option>Hàng dạt</option><option>Khác</option></select></label>
-      <label>Ghi chú<input name="note" maxlength="160"></label>
+      <div class="row">
+        <label>Người ghi cân<input name="recorder" maxlength="80" placeholder="Tên người ghi"></label>
+        <label>Ghi chú<input name="note" maxlength="160"></label>
+      </div>
       <p class="form-message" role="status"></p>
       <div class="dialog-actions"><button type="button" class="secondary close">Huỷ</button><button class="primary" type="submit">Lưu chỉnh sửa</button></div>
     </form>

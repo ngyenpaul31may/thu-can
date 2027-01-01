@@ -97,7 +97,28 @@ form > label, form > .row { margin-bottom: 10px; }
 details { border-top: 1px solid var(--line); }
 details summary { padding: 10px 0; cursor: pointer; color: var(--forest); font-weight: 750; }
 details summary span { float: right; font-size: 13px; }
-.item { border-top: 1px solid #e7ece5; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 0; }
+.item {
+  border-top: 1px solid #e7ece5;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+  padding: 7px 0;
+}
+.item-code {
+  padding: 3px 5px;
+  border-radius: 6px;
+  color: var(--forest);
+  background: #edf4e7;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.item-body { min-width: 0; }
+.item-body > strong { font-variant-numeric: tabular-nums; }
+.item-body > small { margin-top: 2px; line-height: 1.25; }
+.item-recorded time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.item-note { white-space: pre-wrap; }
+.item-actions { display: flex; align-self: center; }
 .item strong, .item small { display: block; overflow-wrap: anywhere; }
 .item small, .muted { color: var(--muted); font-size: 13px; }
 .item .text-button { padding-inline: 5px; }
@@ -141,7 +162,6 @@ dialog::backdrop { background: #112b23a0; }
   .metric { padding: 8px 10px; }
   .columns { grid-template-columns: minmax(0, 1fr); }
   .empty { margin: 0; padding-block: 36px; }
-  .item > div:last-child { display: flex; }
   .item .text-button { min-width: 44px; }
 }
 
